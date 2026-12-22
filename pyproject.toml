@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["src*"]
+
+[project]
+name = "iris-mcp"
+version = "0.1.0"
+description = "MCP server that gives AI assistants a memory of the person they work with"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.0",
+    "pyyaml>=6.0",
+    "mcp>=1.0,<2",  # 2.x removed the decorator API used in src/server.py
+    "aiofiles>=23.0",
+    "numpy>=1.26",
+    "rank-bm25>=0.2",
+]
+
+[project.scripts]
+iris-server = "src.server:main"
+iris-session = "src.session:main"
+iris-git = "src.git_hooks:main"
+iris-profile = "src.profile_cli:main"
+iris-sync = "src.sync.client:main"
+
+[project.gui-scripts]
+iris-syncw = "src.sync.client:main"  # For the Windows task: opens no console window
+
+[dependency-groups]
+dev = ["pytest>=8.0", "pytest-asyncio>=0.23", "ruff>=0.5"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

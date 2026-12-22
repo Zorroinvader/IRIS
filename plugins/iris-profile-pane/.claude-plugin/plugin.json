@@ -1,0 +1,10 @@
+{
+  "name": "iris-profile-pane",
+  "version": "0.5.0",
+  "author": {
+    "name": "Juan Wiegmann"
+  },
+  "license": "MIT",
+  "description": "Live profile view showing IRIS personalization settings",
+  "types": "./types/index.d.ts"
+}

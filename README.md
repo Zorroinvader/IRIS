@@ -2,7 +2,7 @@
 
 An MCP server that gives AI assistants a memory of the person they work with: profile, projects, decisions and working habits. Any assistant that speaks the [Model Context Protocol](https://modelcontextprotocol.io) can use it, so the knowledge belongs to the user and not to one tool.
 
-This repository documents the architecture. The source code is not public.
+![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue) ![Protocol: MCP](https://img.shields.io/badge/protocol-MCP-black)
 
 ## The system
 
@@ -82,16 +82,73 @@ sequenceDiagram
 - **Memory is data, not instructions.** Stored notes are marked as such before an assistant sees them.
 - **Consent first.** Without a completed profile or permission to store content, nothing is saved.
 
+## Getting started
+
+Requires Python 3.11 or newer and [uv](https://docs.astral.sh/uv/). IRIS works on its own; Gaia is only needed for several devices and search by meaning.
+
+```bash
+git clone https://github.com/Zorroinvader/IRIS.git && cd IRIS
+uv tool install --editable .
+claude mcp add --scope user iris -- iris-server
+```
+
+Restart Claude Code inside the folder and run `/startIris`. About ten questions create your profile in `~/.iris`.
+
+To connect Gaia, create a device token there and run `iris-sync setup <url> <device>`, then `iris-sync install`.
+
+<details>
+<summary>Session memory: detect projects and load the last state automatically</summary>
+
+Add the hooks to `~/.claude/settings.json`:
+
+```json
+{
+  "hooks": {
+    "SessionStart": [{ "hooks": [{ "type": "command", "command": "iris-session", "timeout": 15 }] }],
+    "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "iris-session", "timeout": 15 }] }],
+    "Stop": [{ "hooks": [{ "type": "command", "command": "iris-session", "timeout": 15 }] }],
+    "SessionEnd": [{ "hooks": [{ "type": "command", "command": "iris-session", "timeout": 15 }] }]
+  }
+}
+```
+
+</details>
+
 ## MCP tools
 
 | Group | Tools |
 |---|---|
-| Context | `get_context`, `get_history`, `query_project_context` |
+| Context | `get_context`, `get_history`, `query_project_context`, `get_project_signals` |
 | Memory | `save_session_summary`, `update_project_context`, `resolve_open_item`, `log_output` |
-| Learning | `record_observations`, `apply_feedback_change` |
+| Learning | `record_observations`, `get_feedback_categories`, `apply_feedback_change` |
 | Validation | `check_draft`, `validate_fresh_context` |
 | Onboarding | `start_onboarding`, `get_next_question`, `store_answer`, `complete_onboarding` |
+
+## Project structure
+
+| Path | Purpose |
+|---|---|
+| `src/server.py` | MCP server and tool routing |
+| `src/session.py` | Session hooks and project detection |
+| `src/memory/`, `src/history.py` | Summaries, habits, convictions and timeline |
+| `src/onboarding/`, `src/profile/` | Questions and user profile |
+| `src/retrieval/`, `src/storage/` | Local files and word search |
+| `src/sync/` | Sync with Gaia |
+| `src/validation/` | Checks for drafts |
+| `plugins/` | Claude Code plugins: status line and profile view |
+
+How IRIS learns from conversations is described in [docs/learning_from_conversations.md](docs/learning_from_conversations.md).
+
+## Tests
+
+```bash
+uv run pytest
+```
 
 ## Built with
 
 Python, the MCP SDK, Pydantic and SQLite for the sync state.
+
+## License
+
+No license has been chosen yet. You are welcome to read the code; please ask before reusing it.

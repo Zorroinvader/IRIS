@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "iris": {
+      "command": "iris-server",
+      "env": {
+        "IRIS_LOG_LEVEL": "INFO"
+      }
+    }
+  }
+}
